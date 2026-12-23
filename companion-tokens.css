@@ -1,0 +1,13 @@
+/* Shared source of color and type for the desktop and floating companion. */
+:root {
+  --companion-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", system-ui, sans-serif;
+  --companion-canvas: #0b1711;
+  --companion-card: #111e17;
+  --companion-raised: #1a2b20;
+  --companion-ink: #eff8f1;
+  --companion-soft: #b8cdbd;
+  --companion-dim: #829b89;
+  --companion-blue: #62d98b;
+  --companion-green: #55d98a;
+  --companion-red: #ff8d97;
+}

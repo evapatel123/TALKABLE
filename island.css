@@ -1,0 +1,277 @@
+/* Coucou-inspired notch shell: black chrome, quiet graphite cards, side-by-side activity.
+   Geometry comes from the Electron presets; this stylesheet fills whatever display fits. */
+@import './companion-tokens.css';
+@import './companion-motion.css';
+:root {
+  color-scheme: dark;
+  --ink: var(--companion-ink);
+  --dim: var(--companion-dim);
+  --quiet: #6b7079;
+  --shell: #000;
+  --card: var(--companion-card);
+  --raised: var(--companion-raised);
+  --hairline: rgb(255 255 255 / 7%);
+  --hover: rgb(255 255 255 / 9%);
+  --green: var(--companion-green);
+  --red: var(--companion-red);
+  --amber: #f5a524;
+  --blue: var(--companion-blue);
+  --indigo: var(--companion-blue);
+  --radius-shell: 22px; /* CSS pixels; outer notch corners. */
+  --radius-card: 18px; /* CSS pixels; inner focus cards. */
+  --radius-control: 10px; /* CSS pixels; small controls. */
+  --radius-pill: 999px;
+  --motion-fast: 120ms; /* Milliseconds; control feedback. */
+  --motion-view: 240ms; /* Milliseconds; match native shell motion. */
+  --motion-tool-pulse: 1.4s; /* Seconds; shared running-tool pulse on both surfaces. */
+  --motion-standby-breathe: 3.2s; /* Seconds; slow standby halo, matched to the orb. */
+  --motion-curve: cubic-bezier(.2,.8,.2,1);
+  --font: var(--companion-font);
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; padding: 0; overflow: hidden; background: transparent; color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; user-select: none; }
+#island-root { height: 100%; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid color-mix(in srgb, var(--blue) 82%, white 18%); outline-offset: 2px; }
+button, summary { -webkit-app-region: no-drag; }
+.island { position: relative; width: 100%; height: 100%; background: var(--shell); border: 1px solid var(--hairline); border-top: 0; border-radius: 0 0 var(--radius-shell) var(--radius-shell); overflow: hidden; }
+.island-petit { padding: 8px 18px; }
+.island-home { display: flex; flex-direction: column; padding: 10px 14px 16px; }
+.island-content { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-height: 0; flex: 1; }
+.island-petit .island-content { height: 100%; }
+.island-home .island-content { align-items: stretch; gap: 16px; }
+.island-mascot { position: relative; flex: none; display: flex; justify-content: center; align-items: center; }
+.island-home .island-mascot { flex-direction: column; width: 90px; gap: 4px; }
+.island-mascot-name { font-size: 11px; font-weight: 500; color: var(--dim); }
+.island-mascot-canvas { position: relative; display: block; cursor: pointer; transition: transform var(--motion-fast) ease-out; }
+.island-mascot-canvas:hover { transform: scale(1.05); }
+.island-mascot-canvas:active { transform: scale(.95); }
+.island-glow { position: absolute; inset: 0; pointer-events: none; opacity: .7; }
+.island-glow-pulse { animation: glow-pulse 1.6s ease-in-out infinite; }
+.island-compact-open { display: flex; flex-direction: column; gap: 3px; position: relative; text-align: left; min-width: 0; flex: 1; align-self: stretch; justify-content: center; background: none; border: 0; color: var(--ink); padding: 0; }
+.island-compact-open strong { font-size: 13px; font-weight: 600; }
+.island-compact-open > span { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.island-compact-open b { position: absolute; right: 0; background: var(--amber); color: var(--shell); border-radius: var(--radius-pill); padding: 3px 7px; font-size: 10px; }
+.island-toolbar { display: flex; gap: 6px; align-items: center; flex: none; margin-bottom: 12px; }
+.island-tabs, .island-tabs-group { display: flex; align-items: center; gap: 4px; }
+.island-tabs { gap: 10px; }
+.island-tab { flex: none; width: 30px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: var(--radius-pill); color: var(--dim); transition: background var(--motion-fast), color var(--motion-fast); }
+.island-tab:hover, .island-tab.on { color: var(--ink); background: var(--raised); }
+.island-tab[aria-label="Collapse island"] svg { transform: rotate(-90deg); }
+.island-live-status { margin-left: auto; color: var(--dim); font-size: 11px; white-space: nowrap; }
+.island-body { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--raised) transparent; }
+.island-view { position: relative; min-width: 0; animation: view-in var(--motion-view) var(--motion-curve); }
+.island-card { position: relative; min-width: 0; background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius-card); padding: 16px; overflow: hidden; }
+.island-card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 130%, var(--wash, transparent), transparent 70%); pointer-events: none; }
+.island-card > * { position: relative; }
+.island-title { font-size: 14px; font-weight: 600; line-height: 1.5; }
+.island-sub, .island-detail { color: var(--dim); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.island-stack-row { display: flex; gap: 14px; align-items: center; min-height: 100px; flex-wrap: wrap; }
+.island-stack-col { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.grow { display: none; }
+.dot { display: inline-block; flex: none; border-radius: 50%; }
+.island-who { display: flex; align-items: center; gap: 7px; font-size: 12px; min-width: 0; margin-bottom: 12px; }
+.island-who .name, .island-who .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.island-who .tool, .island-who .t { color: var(--dim); font-size: 11px; margin-left: auto; flex: none; white-space: nowrap; }
+.island-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; height: 100%; min-height: 0; flex: 1; }
+.island-overview-left { display: flex; flex-direction: column; min-height: 0; }
+.island-overview-left .island-who { flex: none; }
+.island-overview-right { min-height: 0; padding: 8px 2px; }
+.island-overview-left:only-child { grid-column: 1 / -1; }
+.island-section-label { display: block; color: var(--dim); font-size: 11px; margin-bottom: 14px; }
+.island-activity-steps { display: flex; flex-direction: column; justify-content: center; min-height: 0; flex: 1; overflow: hidden; }
+.island-ticker { position: relative; flex: none; height: calc(var(--ticker-row-height) * var(--ticker-visible-rows)); overflow: hidden; mask-image: linear-gradient(to bottom, transparent, black 12%, black 90%, transparent); }
+.ticker-row { position: absolute; top: 0; left: 0; right: 0; height: var(--ticker-row-height); display: flex; align-items: center; gap: 7px; font-size: 12px; transform-origin: left center; will-change: transform, opacity; }
+.ticker-row-previous { color: var(--dim); }
+.ticker-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticker-icon { display: flex; flex: none; }
+.ticker-icon > span { display: none; }
+.ticker-row[data-state="running"] .ticker-state-running { display: flex; color: var(--blue); animation: tool-pulse var(--motion-tool-pulse) ease-in-out infinite; }
+.ticker-row[data-state="ok"] .ticker-state-ok { display: flex; color: var(--green); }
+.ticker-row[data-state="error"] .ticker-state-error { display: flex; color: var(--red); }
+.island-activity-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex: none; }
+.island-text-button { background: none; border: 0; padding: 3px 0; color: var(--dim); font-size: 11px; }
+.island-text-button:hover { color: var(--ink); }
+.island-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 6px; }
+.island-pill { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; width: 100%; max-width: 100%; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--dim); padding: 3px 4px; font-size: 9px; line-height: 12px; transition: color var(--motion-fast); }
+.island-pill:hover, .island-pill.on { color: var(--ink); }
+.island-pill .lbl { min-width: 0; max-width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.island-mini-face { display: flex; justify-content: center; align-items: center; gap: 8px; width: 40px; height: 32px; flex: none; border-radius: 13px; background: radial-gradient(ellipse at 30% 15%, rgb(255 255 255 / 45%), transparent 70%), var(--agent-color); box-shadow: inset 0 -3px 6px rgb(0 0 0 / 15%); transition: transform var(--motion-fast), box-shadow var(--motion-fast); }
+.island-mini-face i { width: 4px; height: 5px; background: var(--shell); border-radius: var(--radius-pill); }
+.island-mini-face[data-face="peek"] { border-radius: 15px 11px 13px 13px; }
+.island-mini-face[data-face="peek"] i { transform: translate(4px, 2px); }
+.island-mini-face[data-face="sleepy"] i { height: 2px; transform: rotate(-10deg); }
+.island-mini-face[data-face="bright"] { border-radius: 11px 11px 15px 15px; }
+.island-mini-face[data-face="bright"] i { height: 7px; }
+.island-pill:hover .island-mini-face { transform: translateY(-2px); }
+.island-pill.on .island-mini-face { box-shadow: 0 0 0 2px var(--shell), 0 0 0 3px color-mix(in srgb, var(--agent-color) 65%, transparent), inset 0 -3px 6px rgb(0 0 0 / 15%); }
+.island-pill.running .island-mini-face { animation: companion-breathe 2s ease-in-out infinite; }
+.island-pill-attention { position: absolute; top: 0; right: calc(50% - 25px); display: grid; place-items: center; border-radius: var(--radius-pill); width: 13px; height: 13px; background: var(--amber); color: var(--shell); font-weight: 700; font-size: 10px; }
+.island-approval-view, .island-approval-card { display: flex; flex: 1; min-height: 0; }
+.island-approval { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+.island-approval .island-who { margin: 0; }
+.island-approval > :not(.island-code) { flex: none; }
+.island-approval .island-code { flex: 1; min-height: 0; max-height: none; }
+.island-code { margin: 0; font: 12px/1.6 var(--mono); background: var(--hover); border: 1px solid var(--hairline); padding: 10px 12px; border-radius: var(--radius-control); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; max-height: 110px; overflow: auto; }
+.island-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.island-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 13px; font-size: 12px; font-weight: 500; border: 0; border-radius: var(--radius-pill); transition: transform var(--motion-fast), background var(--motion-fast); }
+.island-btn:active { transform: scale(.97); }
+.island-allow { background: var(--ink); color: var(--shell); }
+.island-deny { background: var(--hover); color: var(--ink); }
+.island-deny:hover { background: var(--raised); }
+.island-kbd { border: 1px solid currentColor; opacity: .5; padding: 0 4px; font-size: 10px; border-radius: 4px; }
+.island-quiet { color: var(--dim); font-size: 12px; line-height: 1.6; }
+.island-inline-error { color: var(--red); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; user-select: text; }
+.island-prompt { flex: 1; display: flex; min-height: 0; }
+.island-prompt .island-card { flex: 1; min-height: 0; display: flex; padding: 12px 14px; }
+.island-chat-body { width: 100%; display: flex; flex-direction: column; min-height: 0; gap: 8px; }
+.island-chat-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px; align-items: center; font-size: 11px; color: var(--dim); }
+.island-chat-heading label { white-space: nowrap; }
+.island-chat-heading select { min-width: 0; background: var(--card); color: var(--ink); border: 1px solid var(--hairline); border-radius: 7px; max-width: min(190px, 48vw); padding: 5px 23px 5px 8px; font-size: 11px; font-weight: 600; }
+.island-chat-heading > span { font-size: 10px; color: var(--quiet); }
+.island-chat-log { flex: 1; min-height: 100px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--raised) transparent; padding: 4px 2px; user-select: text; }
+.chat-row { display: flex; margin: 10px 0; min-width: 0; }
+.chat-row.user { justify-content: flex-end; }
+.bubble { max-width: 85%; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: var(--ink); color: var(--shell); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.island-bubble-file { display: flex; gap: 5px; align-items: center; opacity: .7; font-size: 11px; margin-top: 4px; }
+.reply { min-width: 0; max-width: 100%; }
+.reply.has-job { width: 100%; padding: 8px 10px; background: var(--hover); border-radius: var(--radius-control); }
+.reply.streaming::after { content: ""; display: inline-block; width: 5px; height: 12px; background: var(--dim); margin-left: 3px; animation: caret-blink .9s steps(1) infinite; }
+.island-chat-empty { height: 100%; min-height: 140px; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 15px; }
+.island-chat-empty strong { font-size: 16px; font-weight: 500; }
+.island-chat-empty span { font-size: 12px; color: var(--dim); line-height: 1.5; }
+.island-tool { font-size: 11px; border-radius: var(--radius-control); margin: 5px 0; background: var(--hover); border: 1px solid var(--hairline); overflow: hidden; }
+.island-tool summary { display: flex; align-items: center; gap: 7px; padding: 7px 9px; list-style: none; cursor: pointer; color: var(--dim); }
+.island-tool summary::-webkit-details-marker { display: none; }
+.island-tool summary > svg { flex: none; }
+.island-tool-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.island-tool-state { margin-left: auto; font-size: 9px; flex: none; color: var(--quiet); }
+.island-tool.ok summary > svg { color: var(--green); }
+.island-tool.error summary > svg, .island-tool.error .island-tool-state { color: var(--red); }
+.island-tool.running summary > svg { color: var(--blue); animation: tool-pulse var(--motion-tool-pulse) ease-in-out infinite; }
+.island-tool-output { padding: 0 9px 8px; }
+.island-tool-output pre { margin: 0 0 7px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; font: 10px/1.55 var(--mono); color: var(--ink); user-select: text; }
+.chat-bar { display: flex; gap: 6px; align-items: center; border-radius: var(--radius-pill); background: var(--raised); border: 1px solid var(--hairline); padding: 5px; flex: none; }
+.chat-bar:focus-within { border-color: var(--hairline); }
+.chat-input { flex: 1; min-width: 0; max-height: 85px; resize: none; padding: 4px 0; background: none; color: var(--ink); outline: none; border: 0; font: 12px/1.5 var(--font); user-select: text; }
+.chat-input::placeholder { color: var(--dim); }
+.send-btn { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: var(--ink); color: var(--shell); }
+.send-btn:active { transform: scale(.95); }
+.stop-btn > span { width: 9px; height: 9px; background: var(--shell); border-radius: 2px; }
+.island-chat-hint { display: flex; justify-content: space-between; color: var(--quiet); font-size: 9px; padding: 0 5px; }
+.typing { display: flex; gap: 4px; padding: 8px 0; }
+.typing i { width: 4px; height: 4px; border-radius: 50%; background: var(--dim); animation: tool-pulse 1.2s ease-in-out infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; }
+.typing i:nth-child(3) { animation-delay: .3s; }
+.island-attachments { display: flex; flex-wrap: wrap; gap: 5px; max-height: 70px; overflow: auto; }
+.island-file-chip { display: flex; gap: 6px; align-items: center; max-width: 180px; background: var(--raised); border: 1px solid var(--hairline); border-radius: var(--radius-control); padding: 4px 7px; font-size: 10px; }
+.island-file-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.island-file-chip img { width: 18px; height: 18px; object-fit: cover; border-radius: 4px; }
+.island-file-chip button { display: flex; border: 0; background: none; padding: 3px; color: var(--dim); }
+.island-drop-overlay { position: absolute; inset: 6px; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--card); border: 1px dashed var(--blue); border-radius: var(--radius-card); pointer-events: none; }
+.island-drop-overlay strong { font-size: 16px; }
+.island-drop-overlay span { font-size: 12px; color: var(--dim); }
+.turn-head { display: flex; align-items: center; gap: 6px; width: 100%; padding: 0; background: none; border: 0; color: var(--ink); text-align: left; }
+.turn-name { font-size: 11px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.turn-meta { color: var(--dim); font-size: 10px; margin-left: auto; }
+.turn-chev { color: var(--dim); display: flex; transition: transform var(--motion-view); }
+.turn-chev.open { transform: rotate(90deg); }
+.turn-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--motion-view) var(--motion-curve); }
+.turn-body.open { grid-template-rows: 1fr; }
+.turn-body-inner { overflow: hidden; min-height: 0; }
+.turn-body.open .turn-body-inner { padding-top: 8px; }
+.island-md { color: var(--ink); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.island-md > :first-child { margin-top: 0; }
+.island-md > :last-child { margin-bottom: 0; }
+.island-md p { margin: 0 0 .7em; }
+.island-md h1, .island-md h2, .island-md h3, .island-md h4 { font-size: 14px; line-height: 1.4; margin: .9em 0 .4em; }
+.island-md ul, .island-md ol { padding-left: 20px; margin: 0 0 .7em; }
+.island-md li { margin: .2em 0; }
+.island-md a { color: var(--blue); text-decoration: none; }
+.island-md a:hover { text-decoration: underline; }
+.island-md code { font: 11px var(--mono); background: var(--hover); padding: 2px 5px; border-radius: 4px; }
+.island-md pre { padding: 10px 12px; background: var(--hover); border-radius: var(--radius-control); overflow: auto; }
+.island-md pre code { padding: 0; background: none; }
+.island-md blockquote { margin: 0 0 .7em; padding-left: 10px; border-left: 2px solid var(--quiet); color: var(--dim); }
+.island-md table { display: block; border-collapse: collapse; overflow: auto; margin: 0 0 .7em; }
+.island-md th, .island-md td { border: 1px solid var(--hairline); padding: 4px 8px; text-align: left; font-size: 11px; }
+.island-md th { background: var(--hover); }
+.island-md hr { border: 0; border-top: 1px solid var(--hairline); }
+.island-md-img { max-width: 100%; border-radius: var(--radius-control); }
+.island-settings-rows { display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }
+.island-settings-row { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.island-settings-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--ink); }
+.island-switch { position: relative; width: 32px; height: 18px; flex: none; border: 0; border-radius: var(--radius-pill); background: var(--quiet); }
+.island-switch::after { content: ""; position: absolute; width: 14px; height: 14px; top: 2px; left: 2px; border-radius: 50%; background: var(--ink); transition: transform var(--motion-fast); }
+.island-switch.on { background: var(--green); }
+.island-switch.on::after { transform: translateX(14px); }
+/* Proactive reason card: why TALKABLE is interrupting, and what can be done now. */
+.island-call-reason { flex: 1; display: flex; min-height: 0; }
+.island-reason-card { flex: 1; display: flex; flex-direction: column; gap: 9px; min-height: 0; padding: 14px; }
+.island-reason-head { display: flex; align-items: center; gap: 8px; flex: none; }
+.island-reason-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); flex: none; }
+.island-reason-dot[data-urgency="normal"] { background: var(--amber); }
+.island-reason-dot[data-urgency="urgent"] { background: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); }
+.island-reason-who { font-size: 12px; font-weight: 600; }
+.island-reason-pill { margin-left: auto; font-size: 10px; letter-spacing: .4px; text-transform: uppercase; color: var(--dim); border: 1px solid var(--hairline); border-radius: var(--radius-pill); padding: 3px 9px; flex: none; }
+.island-reason-pill[data-urgency="urgent"] { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
+.island-reason-line { font-size: 15px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.island-reason-detail { font-size: 12px; color: var(--dim); line-height: 1.5; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.island-reason-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.island-reason-chip { font-size: 10px; color: var(--dim); background: var(--hover); border: 1px solid var(--hairline); border-radius: var(--radius-pill); padding: 3px 8px; }
+.island-reason-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
+.island-reason-actions .island-btn { padding: 7px 11px; font-size: 11px; }
+/* Live phone call card: what the computer sends and, when shared, what the phone sends. */
+.island-call { flex: 1; display: flex; min-height: 0; }
+.island-call-card { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 13px 14px; }
+.island-call-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+.island-call-who { margin: 0; flex: 1; }
+.island-call-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--amber); }
+.island-call-dot.live { background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
+.island-call-mode { flex: none; color: var(--dim); font-size: 10px; letter-spacing: .4px; text-transform: uppercase; border: 1px solid var(--hairline); padding: 3px 9px; border-radius: var(--radius-pill); }
+.island-call-previews { display: flex; gap: 8px; flex: 1; min-height: 0; }
+.island-call-shot { position: relative; flex: 1; min-width: 0; margin: 0; border-radius: 12px; overflow: hidden; background: var(--raised); }
+.island-call-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.island-call-shot.phone { flex: 0 0 27%; }
+.island-call-shot figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 9px 6px; font-size: 10px; color: rgb(255 255 255 / 82%); background: linear-gradient(transparent, rgb(0 0 0 / 58%)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.island-call-shot-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 10px 18px; text-align: center; color: var(--dim); font-size: 11px; line-height: 1.5; }
+.island-call-foot { display: flex; align-items: center; gap: 10px; flex: none; }
+.island-call-audio { flex: 1; min-width: 0; color: var(--dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.island-call-audio.ok { color: var(--green); }
+.island-call-audio.bad { color: var(--red); }
+.island-call-buttons { display: flex; gap: 8px; flex: none; }
+.island-call-end { background: color-mix(in srgb, var(--red) 58%, #350a0e 42%); color: #fff; }
+.island-call-end:hover { background: color-mix(in srgb, var(--red) 70%, #350a0e 30%); }
+/* Voice phase cues on the shell. Standby breathes slowly (available, not active);
+   the wash colour itself comes from Island.tsx so the two never disagree. */
+.island[data-voice-phase="standby"] .island-card::before { animation: voice-standby-breathe var(--motion-standby-breathe, 3.2s) ease-in-out infinite; }
+.island[data-voice-phase="listening"] .island-card::before { animation: voice-listen-pulse var(--motion-tool-pulse) ease-in-out infinite; }
+.island[data-voice-phase="speaking"] .island-card::before { animation: voice-speak-glow var(--motion-view) ease-in-out infinite alternate; }
+@keyframes view-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes voice-standby-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes voice-listen-pulse { 50% { opacity: .7; } }
+@keyframes voice-speak-glow { from { opacity: .75; } to { opacity: 1; } }
+@keyframes tool-pulse { 50% { opacity: .4; } }
+@keyframes companion-breathe { 50% { transform: scale(.94, 1.03); } }
+@keyframes glow-pulse { 50% { opacity: 1; } }
+@keyframes caret-blink { 50% { opacity: 0; } }
+@media (max-width: 520px) {
+  .island-home .island-mascot { width: 54px; }
+  .island-home .island-mascot-canvas { max-width: 54px; max-height: 54px; }
+  .island-home .island-content { gap: 8px; }
+  .island-overview { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 6px; }
+  .island-overview-right { padding: 8px 0; }
+  .island-section-label, .island-chat-heading > span { display: none; }
+  .island-toolbar { gap: 2px; }
+  .island-tabs, .island-tabs-group { gap: 2px; }
+  .island-tab { width: 25px; }
+  .island-live-status { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.island :focus-visible { outline: 2px solid color-mix(in srgb, var(--blue) 82%, white 18%); outline-offset: 2px; }
+.island .island-card { border-color: color-mix(in srgb, var(--hairline) 80%, var(--blue) 12%); }
