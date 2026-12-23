@@ -5,7 +5,7 @@ TALKABLE is a customizable AI desktop companion designed to go beyond traditiona
 
 The goal is to make AI more useful in everyday workflows: something that can understand context, assist with multi-step tasks, interact with tools, and help users get things done.
 
-This project is an ongoing development effort focused on extending an existing open-source AI companion foundation with a distinct identity, additional capabilities, and improvements to reliability, usability, and security.
+This project is an ongoing development effort (and will forever be) focused on extending an existing open-source AI companion foundation with a distinct identity, additional capabilities, and improvements to reliability, usability, and security.
 
 ---
 
