@@ -1,0 +1,66 @@
+{
+  "name": "talkable",
+  "version": "2.9.0",
+  "private": true,
+  "type": "module",
+  "description": "Talkable \u2014 a personal AI desktop companion.",
+  "author": "Eva Patel",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/evapatel123/Talkable.git"
+  },
+  "bin": {
+    "talkable": "chat.mjs",
+    "talkable-chat": "chat.mjs"
+  },
+  "main": "desktop/electron/main.mjs",
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=23"
+  },
+  "scripts": {
+    "test": "node scripts/test-tier.mjs full",
+    "test:changed": "node scripts/test-tier.mjs changed",
+    "test:unit": "node scripts/test-tier.mjs unit",
+    "test:browser": "node scripts/test-tier.mjs browser",
+    "test:fast": "node scripts/test-tier.mjs unit",
+    "start": "node chat.mjs",
+    "models": "node chat.mjs --list-models",
+    "config": "node chat.mjs --config",
+    "bench": "node scripts/bench/bench-latency.mjs",
+    "predesktop:dev": "npm run desktop:resources",
+    "desktop:dev": "node desktop/scripts/dev.mjs",
+    "desktop:build": "tsc --noEmit -p desktop/tsconfig.json && vite build --config desktop/vite.config.ts",
+    "predesktop:start": "npm run desktop:resources",
+    "desktop:start": "electron .",
+    "desktop:icon": "node desktop/scripts/make-icon.mjs",
+    "desktop:resources": "node scripts/prepare-chatgpt-resources.mjs",
+    "desktop:pack": "npm run desktop:resources && npm run desktop:build && electron-builder --dir --config desktop/packaging/electron-builder.yml",
+    "desktop:package": "npm run desktop:resources && npm run desktop:build && electron-builder --publish never --config desktop/packaging/electron-builder.yml",
+    "desktop:package:win": "node scripts/prepare-chatgpt-resources.mjs --target win32-x64 && npm run desktop:build && electron-builder --win --publish never --config desktop/packaging/electron-builder.yml",
+    "desktop:release": "node scripts/prepare-chatgpt-resources.mjs --target win32-x64 && npm run desktop:build && electron-builder --win --publish always --config desktop/packaging/electron-builder.yml"
+  },
+  "devDependencies": {
+    "@fontsource-variable/instrument-sans": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "typescript": "7.0.2",
+    "vite": "6.4.3"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "2.1.1",
+    "@modelcontextprotocol/server": "2.3.1",
+    "chrome-devtools-mcp": "1.10.1",
+    "electron-updater": "^6.8.9",
+    "node-forge": "^1.4.3",
+    "playwright": "1.63.0",
+    "qrcode": "^1.5.4",
+    "werift": "^0.29.3"
+  }
+}
